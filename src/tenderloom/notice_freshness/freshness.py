@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from math import exp2
 
+from ..disclosure_windows.contracts import Window
 from ..model import integer, number
 from .contracts import Cohort, observation_value
 
@@ -47,6 +48,10 @@ def latest_authorized(value, request):
 
 
 def weight(row, request, cohort, policy, limits):
+    # 查询固定在同一时刻：过期公告不参与时效折算与临期加成，避免越过在期版本造成倒挂。
+    # 可见性流水线本已在召回前排除过期行，这里是权重层的防御纵深。
+    if not Window(row['starts'], row['ends']).includes(request.at):
+        return policy.baseline, 'OUTSIDE_VALIDITY'
     attributes = row['attributes']
     stamp = latest_authorized(attributes.get('clock'),request)
     strength, problem = observation_value(stamp, at=request.at, history=policy.history)

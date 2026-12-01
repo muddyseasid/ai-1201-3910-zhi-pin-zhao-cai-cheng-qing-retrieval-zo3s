@@ -23,12 +23,24 @@ def render(candidate):
             'source': candidate.source, 'evidence': [item for item in candidate.evidence if item['type'] != 'passage']}
 
 
+def authority_tier(candidate):
+    """法理顺位层：在期有效链头补遗高于基础说明等普通条目。
+
+    时效信号（衰减、临期加成）只在同一权威层内参与排序，不得越过补遗链的法理顺位，
+    从而避免“临期基础说明挤掉高优补遗 / 衰减补遗被基础说明压过”的排序倒挂。
+    """
+    for crumb in candidate.evidence:
+        if crumb.get('type') == 'operator_check' and crumb.get('disclosure') == 'live_addendum':
+            return 1
+    return 0
+
+
 def surviving(pool, policy):
     return [hit for hit in pool if hit.score > 0 and hit.score >= policy.floor]
 
 
 def canonical_order(pool):
-    return sorted(pool, key=lambda hit: (-hit.score, -hit.row['revision'], hit.key))
+    return sorted(pool, key=lambda hit: (-authority_tier(hit), -hit.score, -hit.row['revision'], hit.key))
 
 
 def demand_limit(request, policy):

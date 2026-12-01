@@ -27,5 +27,7 @@
 | TRAP-45 | 中文引文段落保留原文字符边界 | `src/tenderloom/tender_passages/service.py` | `tests/test_tender_passages.py::TestRetrieval::test_excerpt_has_original_offsets` |
 | TRAP-53 | 加入其他候选不改变已存在候选的信号 | `src/tenderloom/notice_freshness/service.py` | `tests/test_notice_freshness.py::TestSignal::test_candidate_invariance_in_mixed_batch` |
 | TRAP-54 | 修改字典后下游不复用上一份索引 | `src/tenderloom/tender_passages/service.py` | `tests/test_tender_passages.py::TestRetrieval::test_upstream_dictionary_replacement` |
+| TRAP-61 | 临期加成/时效衰减越过补遗链法理顺位造成排序倒挂 | `src/tenderloom/addendum_citations/contracts.py` | `tests/test_authority_ordering.py::TestAuthorityPrecedence::test_urgent_base_notice_cannot_displace_live_addendum` |
+| TRAP-62 | 过期公告凭临期加成越过在期版本 | `src/tenderloom/notice_freshness/freshness.py` | `tests/test_authority_ordering.py::TestClockDistortion::test_expired_row_never_receives_freshness_or_urgency_bonus` |
 
 发布安装同一个版本的索引、信号、限制与排序策略。服务以一次读取获得内容和实时限制，每张回执记录使用的版本与激活代际。
